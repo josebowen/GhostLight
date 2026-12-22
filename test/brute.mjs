@@ -1,0 +1,7 @@
+import * as M from '../src/model.js';
+const r=M.mulberry(5), ids=Object.keys(M.LAMPS), aims=Object.keys(M.AIMS), gels=Object.keys(M.GELS), lv=[.25,.5,.75,1];
+const cache=new Map(), cc=(c)=>{const k=c.lamp+c.a; if(!cache.has(k))cache.set(k,M.contrib(c)); return cache.get(k);};
+const pick=a=>a[Math.floor(r()*a.length)];
+for(const id of ids)for(const a of ['ghost','horatio']){const c={lamp:id,a,aim:M.AIMS[a].p,level:1,gel:'clear'},m=M.measure([c],cc);const f=o=>Object.values(o).map(x=>x.toFixed(2)).join(' ');console.log(id.padEnd(5),a.padEnd(8),'hf',f(m.hf),'| gf',f(m.gf),'| gb',f(m.gb),'| bg',f(m.bg),'| eyes',m.eyes.toFixed(2),'sh',m.shape.toFixed(1),'size',m.size.toFixed(2),m.crisp.toFixed(1),'w',m.watch.toFixed(2));}
+const N=+process.argv[2]||60000; for(const b in M.BRIEFS){let ok=0,tech=0,only=0;const per={},combos={},techbad={},three=[];for(let i=0;i<N;i++){const p=[...ids].sort(()=>r()-.5).slice(0,3),ch=p.map(l=>{const a=pick(aims);return{lamp:l,a,aim:M.AIMS[a].p,level:pick(lv),gel:pick(gels)}});const m=M.measure(ch,cc),j=M.judge(b,m);j.forEach(x=>{per[x.id]=(per[x.id]||0)+x.ok;if(x.tech&&!x.ok)techbad[x.id]=(techbad[x.id]||0)+1});const t=j.every(x=>x.tech);tech+=t;if(j.every(x=>x.ok)){ok++;const k=ch.map(c=>c.lamp+'>'+c.a).sort().join(' ');combos[k]=(combos[k]||0)+1;three.push(ch)}else if(t)only++;}
+console.log('\n'+b,'pass',ok,'of',N,'tech pass',tech,'tech only',only,per,'fails off tech',techbad);console.log(Object.entries(combos).sort((a,b)=>b[1]-a[1]).slice(0,8));}

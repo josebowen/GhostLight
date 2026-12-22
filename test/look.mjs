@@ -1,0 +1,13 @@
+import { build } from 'esbuild'; import { writeFileSync } from 'node:fs'; import p from 'puppeteer-core';
+writeFileSync('test/out/l.js', `import {makeScene} from '../../src/scene.js'; import * as M from '../../src/model.js'; window.M=M; window.boot=async()=>{window.SC=await makeScene(document.querySelector('canvas'));SC.stop();SC.quality(2);}`);
+await build({entryPoints:['test/out/l.js'],bundle:true,format:'iife',outfile:'test/out/lb.js',logLevel:'error'});
+writeFileSync('test/out/l.html','<body style="margin:0;background:#000"><canvas style="width:100vw;height:100vh;display:block"></canvas><script src="lb.js"></script>');
+const [w,h]=[1280,720];const b=await p.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--allow-file-access-from-files'],protocolTimeout:400000});const pg=await b.newPage();pg.on('pageerror',e=>console.log('ERR',e.message));pg.on('console',m=>['error','warn'].includes(m.type())&&console.log(m.text().slice(0,900)));await pg.setViewport({width:w,height:h});await pg.goto('file://'+process.cwd()+'/test/out/l.html');let T=Date.now();await pg.evaluate(()=>boot());console.log('boot',Date.now()-T);
+const jobs={title:`SC.setMode('title');SC.go('title',0);SC.step(3);`,work:`SC.setMode('play');SC.go('tech',0);SC.work(1,1);SC.ghost(1,1);SC.setChans([]);SC.step(2);`,
+armor:`SC.setMode('play');SC.work(0,1);SC.ghost(1,1);SC.go('tech',0);SC.setChans([{lamp:'back',aim:M.AIMS.ghost.p,level:1,gel:'pale'},{lamp:'fr',aim:M.AIMS.horatio.p,level:.5,gel:'clear'},{lamp:'top',aim:M.AIMS.ghost.p,level:.6,gel:'deep'}],1);SC.step(2);`,
+giant:`SC.setChans([{lamp:'foot',aim:M.AIMS.ghost.p,level:1,gel:'amber'},{lamp:'fr',aim:M.AIMS.horatio.p,level:.5,gel:'clear'},null],1);SC.go('tech',0);SC.step(2);`, box:`SC.go('box',0);SC.step(.1)`, balc:`SC.go('balc',0);SC.step(.1)`,
+tb:`SC.setMode('play');SC.resize({l:360,r:0,t:56,b:236});SC.go('tech',0);SC.step(.1)`, house:`SC.go('house',0);SC.work(1,1);SC.step(.1)`, ghost:`SC.work(0,1);SC.go('ghost',0);SC.setChans([{lamp:'back',aim:M.AIMS.ghost.p,level:1,gel:'pale'},{lamp:'sl',aim:M.AIMS.ghost.p,level:.5,gel:'green'},null],1);SC.step(2)`,
+studio:`SC.setMode('studio');SC.studioLight(45,40);SC.step(.1)`,studio2:`SC.studioLight(5,-50);SC.step(.1)`};
+const want=process.argv[2]?process.argv[2].split(','):Object.keys(jobs);
+for(const k of want){T=Date.now();const u=await pg.evaluate((c)=>{eval(c);SC.draw(null);return document.querySelector('canvas').toDataURL('image/jpeg',.9)},jobs[k]);writeFileSync(`test/out/look_${k}.jpg`,Buffer.from(u.split(',')[1],'base64'));console.log(k,Date.now()-T);}
+await b.close();

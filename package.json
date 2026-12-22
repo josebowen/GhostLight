@@ -1,0 +1,1 @@
+{"name":"ghost-light","version":"1.0.0","private":true,"type":"module","scripts":{"build":"node build.mjs","test":"node test/model.test.mjs"},"dependencies":{"esbuild":"^0.28.2","meshoptimizer":"^0.22.0","puppeteer-core":"^25.17.0","three":"^0.187.0"},"devDependencies":{"@fontsource-variable/archivo":"^5.3.1","@fontsource/im-fell-english":"^5.3.1"}}
