@@ -1,6 +1,6 @@
 // Decodes the sculpted figures and gives them materials.
 import * as THREE from 'three';
-import { MeshoptDecoder } from 'meshoptimizer/meshopt_decoder.module.js';
+import { MeshoptDecoder } from 'meshoptimizer/meshopt_decoder_reference.js';
 import { FIGS } from './figures.js';
 const b64 = (s) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 // order: skin hair cloth trim steel gold linen leather wood eye iris lip  -> [color, roughness, metalness]
