@@ -123,7 +123,9 @@ export async function makeScene(canvas) {
     post.vol.uniforms.dens.value = 0.0044; post.fin.uniforms.ex.value = mode === 'title' ? 1 : 1.25; post.render(S, cam, spots, t, out);
   }
   function resize(p = pad) { pad = p; const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, q === 2 ? 1.5 : 1) * scale; W = w; H = h; R.setPixelRatio(1); R.setSize(Math.round(w * dpr), Math.round(h * dpr), false); post.size(w * dpr, h * dpr, q === 2 ? 0.5 : 0.4); post.vol.uniforms.steps.value = q === 2 ? 20 : 12; }
-  let last = 0, acc = 0, n = 0; function frame(ts) { requestAnimationFrame(frame); if (!run) { last = 0; return; } const dt = last ? Math.min((ts - last) / 1000, 0.1) : 0.016; if (last && !document.hidden) { acc += ts - last; n++; if (n === 45) { const ms = acc / n; acc = n = 0; if (ms > 34 && scale > 0.5) { scale = Math.max(0.5, scale * 0.8); if (scale < 0.7) q = 1; resize(); } } } last = ts; step(dt); draw(null); }
+  let last = 0, W5 = [], slow = 0, good = 0, cap = 1; // step the picture down only for sustained slowness, and back up when there is room
+  function pace(ms) { if (ms > 250) return; W5.push(ms); if (W5.length < 40) return; const m = W5.sort((x, y) => x - y)[20]; W5 = []; if (m > 29) { good = 0; if (++slow >= 2 && scale > 0.55) { slow = 0; cap = scale - 0.05; scale = Math.max(0.55, scale * 0.85); if (scale < 0.62) q = 1; resize(); } } else { slow = 0; if (m < 18.5 && ++good >= 4 && scale * 1.12 <= cap) { good = 0; scale = Math.min(1, scale * 1.12); resize(); } } }
+  function frame(ts) { requestAnimationFrame(frame); if (!run) { last = 0; return; } const dt = last ? Math.min((ts - last) / 1000, 0.1) : 0.016; if (last && !document.hidden) pace(ts - last); last = ts; step(dt); draw(null); }
   requestAnimationFrame(frame);
   // ---------- picking
   const ray = new THREE.Raycaster(), hitList = [...S.children.filter((o) => o.isMesh && (o.material === wallM || o.material === flagM || o.material === floorM)), ...Object.values(P)], v2 = new THREE.Vector2();
